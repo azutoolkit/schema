@@ -97,6 +97,7 @@ module Schema
 
     macro included
       include JSON::Serializable
+
       # These methods are copied from `JSON::Serializable`
       def self.from_http_param(query : String, path : Tuple)
         instance = allocate
@@ -124,28 +125,27 @@ module Schema
       end
     end
 
-  
-  # :nodoc:
-  protected def initialize(*, _http_params_query : String, _http_params_path : Tuple)
-    # There will be temp containers for actual param values
-    {% for ivar in @type.instance_vars %}
+    # :nodoc:
+    protected def initialize(*, _http_params_query : String, _http_params_path : Tuple)
+      # There will be temp containers for actual param values
+      {% for ivar in @type.instance_vars %}
       {{ivar.name}}_value = nil
     {% end %}
 
-    # Non-scalar params may require multiple keys to be initialized.
-    # For example, `foo[bar]=1&foo[baz]=2` will result in a *nested_queries* entry like this:
-    # `nested_queries["foo"] == [{"bar", "1"}, {"baz", 2}]`
-    nested_queries = Hash(String, Array(Tuple(String, String))).new
+      # Non-scalar params may require multiple keys to be initialized.
+      # For example, `foo[bar]=1&foo[baz]=2` will result in a *nested_queries* entry like this:
+      # `nested_queries["foo"] == [{"bar", "1"}, {"baz", 2}]`
+      nested_queries = Hash(String, Array(Tuple(String, String))).new
 
-    _http_params_query.split('&').each do |param|
-      begin
-        key, value = param.split('=', 2)
-      rescue IndexError
-        # If there was no '=', just skip the param
-        next
-      end
+      _http_params_query.split('&').each do |param|
+        begin
+          key, value = param.split('=', 2)
+        rescue IndexError
+          # If there was no '=', just skip the param
+          next
+        end
 
-      {% begin %}
+        {% begin %}
         case key
         {% for ivar in @type.instance_vars %}
           # Scalar type is the one with `HTTP::Params::Serializable::Scalar` annotation,
@@ -215,14 +215,14 @@ module Schema
         {% end %}
         end
       {% end %}
-    end
+      end
 
-    nested_queries.each do |key, value|
-      # Build a sub-query specially for given key, e.g.
-      # `[{"bar", "1"}, {"baz", 2}]` turns into `bar=1&baz=2`
-      query = value.join('&') { |(k, v)| "#{k}=#{v}" }
+      nested_queries.each do |key, value|
+        # Build a sub-query specially for given key, e.g.
+        # `[{"bar", "1"}, {"baz", 2}]` turns into `bar=1&baz=2`
+        query = value.join('&') { |(k, v)| "#{k}=#{v}" }
 
-      {% begin %}
+        {% begin %}
         case key
         {% for ivar in @type.instance_vars %}
           # Scalar type is the one with `HTTP::Params::Serializable::Scalar` annotation,
@@ -260,9 +260,9 @@ module Schema
         {% end %}
         end
       {% end %}
-    end
+      end
 
-    {% for ivar in @type.instance_vars %}
+      {% for ivar in @type.instance_vars %}
       {% if ivar.type.nilable? %}
         {% if ivar.has_default_value? %}
           @{{ivar.name}} = {{ivar.name}}_value || {{ivar.default_value}}
@@ -279,6 +279,6 @@ module Schema
         end
       {% end %}
     {% end %}
+    end
   end
-end
 end

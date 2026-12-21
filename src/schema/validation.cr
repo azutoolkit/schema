@@ -25,7 +25,7 @@ module Schema
     end
 
     macro predicates
-      module Schema::Predicates
+      module ::Schema::Predicates
         {{yield}}
       end
     end
@@ -35,10 +35,10 @@ module Schema
 
       class Validator
         def self.validate(instance : {{type_validator}})
-          errors = Array(Schema::Error).new
-          rules = Array(Schema::Constraint | Schema::Validator).new
+          errors = Array(::Schema::Error).new
+          rules = Array(::Schema::Constraint | ::Schema::Validator).new
           validations(rules, instance)
-          rules.reduce([] of Schema::Error) do |errors, rule|
+          rules.reduce([] of ::Schema::Error) do |errors, rule|
             errors + rule.valid?
           end
         end
@@ -48,12 +48,12 @@ module Schema
           rules << {{validtor}}.new(instance)
           {% end %}
 
-          rules << Schema::Constraint.new do |rule, errors|
+          rules << ::Schema::Constraint.new do |rule, errors|
             {% for name, options in type_validator.constant(:SCHEMA_VALIDATIONS) %}
               {% for predicate, expected_value in options %}
                 {% if !["message"].includes?(predicate.stringify) %}
                 unless rule.{{predicate.id}}?(instance.{{name.id}}, {{expected_value}})
-                  errors << Schema::Error.new(:{{name.id}}, {{options["message"] || "Invalid field: " + name.stringify}})
+                  errors << ::Schema::Error.new(:{{name.id}}, {{options["message"] || "Invalid field: " + name.stringify}})
                 end
                 {% end %}
               {% end %}

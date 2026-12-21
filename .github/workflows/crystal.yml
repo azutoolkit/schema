@@ -62,6 +62,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{steps.semver.outputs.version_tag}}
+          commitish: ${{ steps.bump-shard.outputs.commit }}
           release_name: Release v${{steps.semver.outputs.version}}
           draft: false
           prerelease: false

@@ -266,14 +266,17 @@ The differences between a custom validator and a method predicate are:
 These are the current available predicates.
 
 ```crystal
-gte   - Greater Than or Equal To
-lte   - Less Than or Equal To
-gt    - Greater Than
-lt    - Less Than
-size  - Size
-in    - Inclusion
-regex - Regular Expression
-eq    - Equal
+gte      - Greater Than or Equal To
+lte      - Less Than or Equal To
+gt       - Greater Than
+lt       - Less Than
+size     - Size
+in       - Inclusion
+exclude  - Exclusion
+match    - Regular Expression
+eq       - Equal
+presence - Present (not nil, not empty)
+required - Required
 ```
 
 > **CONTRIBUTE** - Add more predicates to this shards by contributing a Pull Request. 
@@ -282,7 +285,6 @@ Additional params
 
 ```crystal
 message - Error message to display
-nilable - Allow nil, true or false
 ```
 
 ## Contributing
